@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Player, Question } from '../types'
 import { CAT, POINTS_CORRECT } from '../lib/constants'
 import { BigButton } from '../components/BigButton'
@@ -29,6 +30,7 @@ export function PlayScreen({
 }: PlayScreenProps) {
   const k = CAT[current.cat]
   const isExhausted = exhausted || question === null
+  const [confirmingEnd, setConfirmingEnd] = useState(false)
 
   return (
     <div className={shared.screen}>
@@ -185,9 +187,39 @@ export function PlayScreen({
       {/* emergency end */}
       {!isExhausted && (
         <div className={styles.endWrap}>
-          <button className={`press ${styles.endBtn}`} onClick={onEnd}>
+          <button className={`press ${styles.endBtn}`} onClick={() => setConfirmingEnd(true)}>
             🛑 Makanan Datang! (Selesai)
           </button>
+        </div>
+      )}
+
+      {confirmingEnd && (
+        <div className={styles.confirmBackdrop} onClick={() => setConfirmingEnd(false)}>
+          <div className={styles.confirmCard} onClick={(e) => e.stopPropagation()}>
+            <div className={styles.confirmEmoji}>🍜</div>
+            <p className={styles.confirmTitle}>Makanan sudah datang?</p>
+            <p className={styles.confirmText}>Ronde akan berakhir dan skor final ditampilkan.</p>
+            <div className={styles.confirmActions}>
+              <BigButton
+                onClick={() => setConfirmingEnd(false)}
+                outline
+                bg="var(--muted)"
+                size="md"
+                style={{ flex: 1 }}
+              >
+                Batal
+              </BigButton>
+              <BigButton
+                onClick={onEnd}
+                bg="var(--wrong)"
+                deep="var(--wrong-ink)"
+                size="md"
+                style={{ flex: 1 }}
+              >
+                Ya, Selesai
+              </BigButton>
+            </div>
+          </div>
         </div>
       )}
     </div>
